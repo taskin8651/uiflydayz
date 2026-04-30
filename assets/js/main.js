@@ -7,9 +7,9 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // Smooth scroll shadow
-window.addEventListener("scroll", function(){
+window.addEventListener("scroll", function () {
   const header = document.querySelector(".main-header");
-  if(window.scrollY > 50){
+  if (window.scrollY > 50) {
     header.classList.add("scrolled");
   } else {
     header.classList.remove("scrolled");
@@ -225,9 +225,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
-  /* slider*/
+/* slider*/
 
-  document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
   const sliderTrack = document.querySelector(".hero-slider-track");
   const slides = document.querySelectorAll(".hero-slide");
   const prevBtn = document.querySelector(".hero-prev");
@@ -392,21 +392,22 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ===== Product slider controls + drag =====
-(function(){
+
+(function () {
   const slider = document.getElementById("productSlider");
-  if(!slider) return;
+  if (!slider) return;
 
   const prevBtn = document.querySelector('[data-slide="prev"]');
   const nextBtn = document.querySelector('[data-slide="next"]');
 
-  function scrollByCard(dir){
+  function scrollByCard(dir) {
     const card = slider.querySelector(".product-card");
     const step = card ? card.getBoundingClientRect().width + 16 : 320;
     slider.scrollBy({ left: dir * step, behavior: "smooth" });
   }
 
-  if(prevBtn) prevBtn.addEventListener("click", () => scrollByCard(-1));
-  if(nextBtn) nextBtn.addEventListener("click", () => scrollByCard(1));
+  if (prevBtn) prevBtn.addEventListener("click", () => scrollByCard(-1));
+  if (nextBtn) nextBtn.addEventListener("click", () => scrollByCard(1));
 
   // Drag-to-scroll (desktop)
   let isDown = false, startX = 0, scrollLeft = 0;
@@ -422,7 +423,7 @@ document.addEventListener("DOMContentLoaded", function () {
     slider.classList.remove("dragging");
   });
   window.addEventListener("mousemove", (e) => {
-    if(!isDown) return;
+    if (!isDown) return;
     const x = e.pageX - slider.offsetLeft;
     const walk = (x - startX) * 1.2;
     slider.scrollLeft = scrollLeft - walk;
@@ -432,21 +433,21 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 
 // ===== Reviews slider controls + drag =====
-(function(){
+(function () {
   const slider = document.getElementById("reviewSlider");
-  if(!slider) return;
+  if (!slider) return;
 
   const prevBtn = document.querySelector('[data-review-slide="prev"]');
   const nextBtn = document.querySelector('[data-review-slide="next"]');
 
-  function scrollByCard(dir){
+  function scrollByCard(dir) {
     const card = slider.querySelector(".review-card");
     const step = card ? card.getBoundingClientRect().width + 16 : 320;
     slider.scrollBy({ left: dir * step, behavior: "smooth" });
   }
 
-  if(prevBtn) prevBtn.addEventListener("click", () => scrollByCard(-1));
-  if(nextBtn) nextBtn.addEventListener("click", () => scrollByCard(1));
+  if (prevBtn) prevBtn.addEventListener("click", () => scrollByCard(-1));
+  if (nextBtn) nextBtn.addEventListener("click", () => scrollByCard(1));
 
   // Drag-to-scroll (desktop)
   let isDown = false, startX = 0, scrollLeft = 0;
@@ -464,7 +465,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   window.addEventListener("mousemove", (e) => {
-    if(!isDown) return;
+    if (!isDown) return;
     const x = e.pageX - slider.offsetLeft;
     const walk = (x - startX) * 1.2;
     slider.scrollLeft = scrollLeft - walk;
@@ -474,6 +475,71 @@ document.addEventListener("DOMContentLoaded", function () {
 document.getElementById("year").textContent = new Date().getFullYear();
 
 
+//===================== PRODUCT QUANTITY ===================== //
+
+document.addEventListener("DOMContentLoaded", function () {
+  const productSlider = document.getElementById("productSlider");
+  const prevBtn = document.querySelector('[data-slide="prev"]');
+  const nextBtn = document.querySelector('[data-slide="next"]');
+
+  if (!productSlider) return;
+
+  function getSlideWidth() {
+    const card = productSlider.querySelector(".product-card");
+    if (!card) return 300;
+
+    const sliderStyle = window.getComputedStyle(productSlider);
+    const gap = parseInt(sliderStyle.columnGap || sliderStyle.gap, 10) || 24;
+
+    return card.offsetWidth + gap;
+  }
+
+  function slideNext() {
+    const maxScroll = productSlider.scrollWidth - productSlider.clientWidth;
+
+    if (productSlider.scrollLeft >= maxScroll - 5) {
+      productSlider.scrollTo({
+        left: 0,
+        behavior: "smooth"
+      });
+    } else {
+      productSlider.scrollBy({
+        left: getSlideWidth(),
+        behavior: "smooth"
+      });
+    }
+  }
+
+  function slidePrev() {
+    if (productSlider.scrollLeft <= 5) {
+      productSlider.scrollTo({
+        left: productSlider.scrollWidth,
+        behavior: "smooth"
+      });
+    } else {
+      productSlider.scrollBy({
+        left: -getSlideWidth(),
+        behavior: "smooth"
+      });
+    }
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      slideNext();
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      slidePrev();
+    });
+  }
+
+  setInterval(slideNext, 0);
+});
 
 
 
