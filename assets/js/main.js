@@ -19,211 +19,7 @@ window.addEventListener("scroll", function () {
 // ===================== HERO: Reveal + Petals PNG + Parallax + Cotton Rotate =====================
 
 // ===================== HERO: Full Track Slider + Petals PNG + Parallax + Cotton Rotate =====================
-document.addEventListener("DOMContentLoaded", function () {
 
-  // ===================== HERO FULL TRACK SLIDER =====================
-  const heroTrack = document.querySelector(".hero-slider-track");
-  const heroSlides = document.querySelectorAll(".hero-slide");
-  const heroDots = document.querySelectorAll(".hero-dot");
-  const heroPrev = document.querySelector(".hero-prev");
-  const heroNext = document.querySelector(".hero-next");
-  const heroSection = document.querySelector(".hero-premium");
-
-  let heroCurrent = 0;
-  let heroTimer = null;
-  let heroBusy = false;
-
-  const heroDelay = 4800;
-  const heroSpeed = 950;
-
-  function updateHeroSlider(index) {
-    if (!heroTrack || !heroSlides.length || heroBusy) return;
-
-    heroBusy = true;
-    heroCurrent = index;
-
-    heroTrack.style.transform = `translateX(-${heroCurrent * 100}%)`;
-
-    heroSlides.forEach((slide) => {
-      slide.classList.remove("is-active");
-    });
-
-    heroDots.forEach((dot) => {
-      dot.classList.remove("active");
-    });
-
-    if (heroSlides[heroCurrent]) {
-      heroSlides[heroCurrent].classList.add("is-active");
-    }
-
-    if (heroDots[heroCurrent]) {
-      heroDots[heroCurrent].classList.add("active");
-    }
-
-    setTimeout(() => {
-      heroBusy = false;
-    }, heroSpeed);
-  }
-
-  function nextHeroSlide() {
-    const nextIndex = (heroCurrent + 1) % heroSlides.length;
-    updateHeroSlider(nextIndex);
-  }
-
-  function prevHeroSlide() {
-    const prevIndex = (heroCurrent - 1 + heroSlides.length) % heroSlides.length;
-    updateHeroSlider(prevIndex);
-  }
-
-  function startHeroAutoSlide() {
-    stopHeroAutoSlide();
-
-    if (heroSlides.length > 1) {
-      heroTimer = setInterval(nextHeroSlide, heroDelay);
-    }
-  }
-
-  function stopHeroAutoSlide() {
-    if (heroTimer) {
-      clearInterval(heroTimer);
-      heroTimer = null;
-    }
-  }
-
-  if (heroTrack && heroSlides.length) {
-    heroTrack.style.transform = "translateX(0%)";
-
-    heroSlides.forEach((slide) => {
-      slide.classList.remove("is-active");
-    });
-
-    heroSlides[0].classList.add("is-active");
-
-    heroDots.forEach((dot) => {
-      dot.classList.remove("active");
-    });
-
-    if (heroDots[0]) {
-      heroDots[0].classList.add("active");
-    }
-
-    heroDots.forEach((dot, index) => {
-      dot.addEventListener("click", function () {
-        stopHeroAutoSlide();
-        updateHeroSlider(index);
-        startHeroAutoSlide();
-      });
-    });
-
-    if (heroNext) {
-      heroNext.addEventListener("click", function () {
-        stopHeroAutoSlide();
-        nextHeroSlide();
-        startHeroAutoSlide();
-      });
-    }
-
-    if (heroPrev) {
-      heroPrev.addEventListener("click", function () {
-        stopHeroAutoSlide();
-        prevHeroSlide();
-        startHeroAutoSlide();
-      });
-    }
-
-    if (heroSection) {
-      heroSection.addEventListener("mouseenter", stopHeroAutoSlide);
-      heroSection.addEventListener("mouseleave", startHeroAutoSlide);
-    }
-
-    startHeroAutoSlide();
-  }
-
-  // ===================== PETALS PNG =====================
-  const layer = document.querySelector(".petals-layer");
-
-  if (layer) {
-    const count = window.innerWidth < 768 ? 10 : 16;
-
-    for (let i = 0; i < count; i++) {
-      const img = document.createElement("img");
-
-      img.src = Math.random() > 0.5
-        ? "assets/images/decor/petal-1.png"
-        : "assets/images/decor/petal-2.png";
-
-      img.className = "petal";
-
-      const left = Math.random() * 100;
-      const duration = 7 + Math.random() * 7;
-      const delay = Math.random() * 6;
-      const size = 16 + Math.random() * 18;
-      const drift = 40 + Math.random() * 100;
-      const x = Math.random() * 30 - 15;
-
-      img.style.left = left + "%";
-      img.style.width = size + "px";
-      img.style.animationDuration = duration + "s";
-      img.style.animationDelay = delay + "s";
-      img.style.setProperty("--drift", drift + "px");
-      img.style.setProperty("--x", x + "px");
-      img.style.opacity = (0.40 + Math.random() * 0.45).toFixed(2);
-
-      layer.appendChild(img);
-    }
-  }
-
-  // ===================== PARALLAX DESKTOP ONLY =====================
-  const floats = document.querySelectorAll(".hero-float[data-depth]");
-  const isDesktop = window.matchMedia("(min-width: 992px)").matches;
-
-  if (floats.length && isDesktop && heroSection) {
-    let mouseX = 0;
-    let mouseY = 0;
-
-    heroSection.addEventListener("mousemove", function (e) {
-      const rect = heroSection.getBoundingClientRect();
-
-      mouseX = (e.clientX - rect.left) / rect.width - 0.5;
-      mouseY = (e.clientY - rect.top) / rect.height - 0.5;
-    });
-
-    function animateHeroParallax() {
-      floats.forEach((el) => {
-        const depth = parseFloat(el.getAttribute("data-depth")) || 0.1;
-        const x = mouseX * 40 * depth;
-        const y = mouseY * 30 * depth;
-
-        el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${el.dataset.r || 0}deg)`;
-      });
-
-      requestAnimationFrame(animateHeroParallax);
-    }
-
-    animateHeroParallax();
-  }
-
-  // ===================== COTTON ROTATE ON SCROLL =====================
-  const cottons = document.querySelectorAll(".hero-float.cotton");
-
-  function onScroll() {
-    const y = window.scrollY || 0;
-
-    cottons.forEach((el, i) => {
-      const base = i % 2 === 0 ? 10 : -8;
-      const rot = base + y * 0.03;
-
-      el.dataset.r = rot.toFixed(2);
-    });
-  }
-
-  window.addEventListener("scroll", onScroll, {
-    passive: true
-  });
-
-  onScroll();
-
-});
 
 /* slider*/
 
@@ -391,87 +187,270 @@ document.addEventListener("DOMContentLoaded", function () {
   onScroll();
 });
 
-// ===== Product slider controls + drag =====
+// ===== Product slider controls + drag =====//
+// ===================== PRODUCT SIZE SLIDER =====================
+// ===================== ULTRA PREMIUM REVIEWS SLIDER =====================
+document.addEventListener("DOMContentLoaded", function () {
+  const section = document.querySelector("#reviews.reviews-premium");
+  if (!section) return;
 
-(function () {
-  const slider = document.getElementById("productSlider");
+  const slider = section.querySelector("#reviewSlider");
+  const prevBtn = section.querySelector('[data-review-slide="prev"]');
+  const nextBtn = section.querySelector('[data-review-slide="next"]');
+  const progressBar = section.querySelector(".review-slider-progress span");
+
   if (!slider) return;
 
-  const prevBtn = document.querySelector('[data-slide="prev"]');
-  const nextBtn = document.querySelector('[data-slide="next"]');
-
-  function scrollByCard(dir) {
-    const card = slider.querySelector(".product-card");
-    const step = card ? card.getBoundingClientRect().width + 16 : 320;
-    slider.scrollBy({ left: dir * step, behavior: "smooth" });
-  }
-
-  if (prevBtn) prevBtn.addEventListener("click", () => scrollByCard(-1));
-  if (nextBtn) nextBtn.addEventListener("click", () => scrollByCard(1));
-
-  // Drag-to-scroll (desktop)
-  let isDown = false, startX = 0, scrollLeft = 0;
-
-  slider.addEventListener("mousedown", (e) => {
-    isDown = true;
-    slider.classList.add("dragging");
-    startX = e.pageX - slider.offsetLeft;
-    scrollLeft = slider.scrollLeft;
-  });
-  window.addEventListener("mouseup", () => {
-    isDown = false;
-    slider.classList.remove("dragging");
-  });
-  window.addEventListener("mousemove", (e) => {
-    if (!isDown) return;
-    const x = e.pageX - slider.offsetLeft;
-    const walk = (x - startX) * 1.2;
-    slider.scrollLeft = scrollLeft - walk;
-  });
-
-  // Touch is already supported by native overflow scroll on mobile
-})();
-
-// ===== Reviews slider controls + drag =====
-(function () {
-  const slider = document.getElementById("reviewSlider");
-  if (!slider) return;
-
-  const prevBtn = document.querySelector('[data-review-slide="prev"]');
-  const nextBtn = document.querySelector('[data-review-slide="next"]');
-
-  function scrollByCard(dir) {
+  function getScrollAmount() {
     const card = slider.querySelector(".review-card");
-    const step = card ? card.getBoundingClientRect().width + 16 : 320;
-    slider.scrollBy({ left: dir * step, behavior: "smooth" });
+    if (!card) return 320;
+
+    const gap = parseInt(window.getComputedStyle(slider).gap) || 20;
+    return card.offsetWidth + gap;
   }
 
-  if (prevBtn) prevBtn.addEventListener("click", () => scrollByCard(-1));
-  if (nextBtn) nextBtn.addEventListener("click", () => scrollByCard(1));
+  function updateProgress() {
+    if (!progressBar) return;
 
-  // Drag-to-scroll (desktop)
-  let isDown = false, startX = 0, scrollLeft = 0;
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+    const percentage = maxScroll <= 0 ? 100 : (slider.scrollLeft / maxScroll) * 100;
+    progressBar.style.width = `${Math.max(8, percentage)}%`;
+  }
 
-  slider.addEventListener("mousedown", (e) => {
+  function goNext() {
+    const amount = getScrollAmount();
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+
+    if (slider.scrollLeft >= maxScroll - 8) {
+      slider.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      slider.scrollBy({ left: amount, behavior: "smooth" });
+    }
+  }
+
+  function goPrev() {
+    const amount = getScrollAmount();
+
+    if (slider.scrollLeft <= 8) {
+      slider.scrollTo({ left: slider.scrollWidth, behavior: "smooth" });
+    } else {
+      slider.scrollBy({ left: -amount, behavior: "smooth" });
+    }
+  }
+
+  if (nextBtn) nextBtn.addEventListener("click", goNext);
+  if (prevBtn) prevBtn.addEventListener("click", goPrev);
+
+  /* Desktop drag */
+  let isDown = false;
+  let startX = 0;
+  let scrollLeft = 0;
+
+  slider.addEventListener("mousedown", function (e) {
     isDown = true;
     slider.classList.add("dragging");
     startX = e.pageX - slider.offsetLeft;
     scrollLeft = slider.scrollLeft;
   });
 
-  window.addEventListener("mouseup", () => {
+  slider.addEventListener("mouseleave", function () {
     isDown = false;
     slider.classList.remove("dragging");
   });
 
-  window.addEventListener("mousemove", (e) => {
+  slider.addEventListener("mouseup", function () {
+    isDown = false;
+    slider.classList.remove("dragging");
+  });
+
+  slider.addEventListener("mousemove", function (e) {
     if (!isDown) return;
+
+    e.preventDefault();
     const x = e.pageX - slider.offsetLeft;
-    const walk = (x - startX) * 1.2;
+    const walk = (x - startX) * 1.25;
     slider.scrollLeft = scrollLeft - walk;
   });
-})();
 
+  slider.addEventListener("scroll", updateProgress);
+  window.addEventListener("resize", updateProgress);
+
+  updateProgress();
+});
+// ===== PRODUCT slider END =====
+
+// ===================== ULTRA PREMIUM PRODUCT TYPE SLIDER =====================
+// ===================== PRODUCT TYPE AUTO 1-BY-1 SLIDER =====================
+document.addEventListener("DOMContentLoaded", function () {
+  const section = document.querySelector("#products-type");
+  if (!section) return;
+
+  const slider = section.querySelector("#productSliderType");
+  const cards = section.querySelectorAll(".product-card-Type");
+  const prevBtn = section.querySelector('[data-slide="prev"]');
+  const nextBtn = section.querySelector('[data-slide="next"]');
+
+  if (!slider || !cards.length) return;
+
+  let autoTimer = null;
+  const autoDelay = 2600;
+
+  function getScrollAmount() {
+    const card = slider.querySelector(".product-card-Type");
+    const gap = parseInt(window.getComputedStyle(slider).gap) || 16;
+    return card.offsetWidth + gap;
+  }
+
+  function goNext() {
+    const amount = getScrollAmount();
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+
+    if (slider.scrollLeft >= maxScroll - 10) {
+      slider.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      slider.scrollBy({ left: amount, behavior: "smooth" });
+    }
+  }
+
+  function goPrev() {
+    const amount = getScrollAmount();
+
+    if (slider.scrollLeft <= 10) {
+      slider.scrollTo({ left: slider.scrollWidth, behavior: "smooth" });
+    } else {
+      slider.scrollBy({ left: -amount, behavior: "smooth" });
+    }
+  }
+
+  function startAutoSlide() {
+    stopAutoSlide();
+    autoTimer = setInterval(goNext, autoDelay);
+  }
+
+  function stopAutoSlide() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", function () {
+      stopAutoSlide();
+      goNext();
+      startAutoSlide();
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", function () {
+      stopAutoSlide();
+      goPrev();
+      startAutoSlide();
+    });
+  }
+
+  slider.addEventListener("mouseenter", stopAutoSlide);
+  slider.addEventListener("mouseleave", startAutoSlide);
+  slider.addEventListener("touchstart", stopAutoSlide, { passive: true });
+  slider.addEventListener("touchend", startAutoSlide, { passive: true });
+
+  startAutoSlide();
+});
+
+// ===================== PRODUCT TYPE END ===================== //
+
+// ===================== REVIEWS AUTO SLIDER 1-BY-1 =====================
+document.addEventListener("DOMContentLoaded", function () {
+  const section = document.querySelector("#reviews");
+  if (!section) return;
+
+  const slider = section.querySelector("#reviewSlider");
+  const cards = section.querySelectorAll(".review-card");
+  const prevBtn = section.querySelector('[data-review-slide="prev"]');
+  const nextBtn = section.querySelector('[data-review-slide="next"]');
+
+  if (!slider || !cards.length) return;
+
+  let autoTimer = null;
+  const autoDelay = 2600;
+
+  function getScrollAmount() {
+    const card = slider.querySelector(".review-card");
+    const gap = parseInt(window.getComputedStyle(slider).gap) || 18;
+    return card.offsetWidth + gap;
+  }
+
+  function goNext() {
+    const amount = getScrollAmount();
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+
+    if (slider.scrollLeft >= maxScroll - 10) {
+      slider.scrollTo({
+        left: 0,
+        behavior: "smooth"
+      });
+    } else {
+      slider.scrollBy({
+        left: amount,
+        behavior: "smooth"
+      });
+    }
+  }
+
+  function goPrev() {
+    const amount = getScrollAmount();
+
+    if (slider.scrollLeft <= 10) {
+      slider.scrollTo({
+        left: slider.scrollWidth,
+        behavior: "smooth"
+      });
+    } else {
+      slider.scrollBy({
+        left: -amount,
+        behavior: "smooth"
+      });
+    }
+  }
+
+  function startAutoSlide() {
+    stopAutoSlide();
+    autoTimer = setInterval(goNext, autoDelay);
+  }
+
+  function stopAutoSlide() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", function () {
+      stopAutoSlide();
+      goNext();
+      startAutoSlide();
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", function () {
+      stopAutoSlide();
+      goPrev();
+      startAutoSlide();
+    });
+  }
+
+  slider.addEventListener("mouseenter", stopAutoSlide);
+  slider.addEventListener("mouseleave", startAutoSlide);
+  slider.addEventListener("touchstart", stopAutoSlide, { passive: true });
+  slider.addEventListener("touchend", startAutoSlide, { passive: true });
+
+  startAutoSlide();
+});
+
+// ===================== REVIEWS AUTO SLIDER END ===================== //
 document.getElementById("year").textContent = new Date().getFullYear();
 
 
@@ -538,7 +517,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  setInterval(slideNext, 0);
+  setInterval(slideNext, 3000);
 });
 
 
